@@ -17,7 +17,7 @@ export default function Home() {
   const { data, loading, reload } = useAsync(async () => {
     const [games, stories] = await Promise.all([provider.getGames(filter), provider.getStories(filter)]);
     return { games: [...games].sort((a, b) => ORDER[a.status] - ORDER[b.status]), stories: stories.slice(0, 15) };
-  }, [filter]);
+  }, filter?.join(',') ?? 'all');
 
   const games = data?.games ?? [];
   const stories = data?.stories ?? [];

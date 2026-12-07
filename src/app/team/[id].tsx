@@ -19,7 +19,7 @@ export default function TeamScreen() {
   const { data } = useAsync(async () => {
     const [games, stories, clips] = await Promise.all([provider.getGames([id]), provider.getStories([id]), provider.getClips([id])]);
     return { games, stories, clips };
-  }, [id]);
+  }, id);
 
   if (!team) return <Text style={{ padding: 16, color: t.ink }}>Team not found.</Text>;
   const league = getLeague(team.leagueId);

@@ -6,10 +6,10 @@ import { Pressable, ScrollView, SectionList, StyleSheet, Text, TextInput, View }
 import { Button, Chip, LeagueBadge, TeamBadge, DISPLAY } from '@/components/ui';
 import { LEAGUES, leagueFavId, SPORT_FILTERS } from '@/data/leagues';
 import type { League, Team } from '@/data/types';
-
-type Row = { key: string; team?: Team; league?: League };
 import { useTheme } from '@/lib/theme';
 import { usePrefs } from '@/state/prefs';
+
+type Row = { key: string; team?: Team; league?: League };
 
 export default function PickTeams() {
   const t = useTheme();

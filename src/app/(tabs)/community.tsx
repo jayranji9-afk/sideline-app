@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button, Chip, EmptyState, FilterBar, SampleNote, TeamBadge } from '@/components/ui';
@@ -18,16 +18,13 @@ export default function Community() {
   const favorites = usePrefs((p) => p.favorites);
   const displayName = usePrefs((p) => p.displayName);
   const groups = favorites.map((f) => getTeam(f)).filter((x): x is Team => !!x);
-  const [group, setGroup] = useState<string>('');
+  const group = params.group ?? '';
+  const setGroup = (id: string) => router.setParams({ group: id || undefined });
   const [text, setText] = useState('');
   const [voted, setVoted] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    if (params.group) setGroup(params.group);
-  }, [params.group]);
-
   const scopeIds = group ? [group] : filter;
-  const { data: posts, reload, loading } = useAsync(() => listPosts(scopeIds), [scopeIds?.join(',')]);
+  const { data: posts, reload, loading } = useAsync(() => listPosts(scopeIds), scopeIds?.join(',') ?? 'all');
   const target = group || groups[0]?.id;
 
   async function submit() {

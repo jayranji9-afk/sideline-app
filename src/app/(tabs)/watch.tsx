@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, Share, StyleSheet, Text, View} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,15 +16,15 @@ import { usePrefs, useTeamFilter } from '@/state/prefs';
 export default function Watch() {
   const insets = useSafeAreaInsets();
   const filter = useTeamFilter();
-  const { data } = useAsync(() => provider.getClips(filter), [filter]);
+  const { data } = useAsync(() => provider.getClips(filter), filter?.join(',') ?? 'all');
   const clips = (data ?? []).slice(0, 60);
   const [height, setHeight] = useState(0);
   const [active, setActive] = useState<string | null>(null);
 
-  const onViewable = useRef(({ viewableItems }: { viewableItems: { item: Clip; isViewable: boolean }[] }) => {
+  const onViewable = useCallback(({ viewableItems }: { viewableItems: { item: Clip; isViewable: boolean }[] }) => {
     const first = viewableItems.find((v) => v.isViewable);
     if (first?.item) setActive(first.item.id);
-  }).current;
+  }, []);
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: '#05070A' }}>

@@ -1,28 +1,42 @@
 import { useCallback, useEffect, useState } from 'react';
 
-/** Loads data, re-running when deps change; exposes reload() for pull-to-refresh. */
-export function useAsync<T>(load: () => Promise<T>, deps: unknown[]) {
+/**
+ * Loads data and re-runs when `key` changes; reload() is for pull-to-refresh.
+ * `key` should capture everything `load` depends on (for example the team filter joined into a string).
+ */
+export function useAsync<T>(load: () => Promise<T>, key: string) {
   const [data, setData] = useState<T | undefined>();
   const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState(true);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const run = useCallback(load, deps);
+
+  useEffect(() => {
+    let cancelled = false;
+    load()
+      .then((d) => {
+        if (cancelled) return;
+        setData(d);
+        setError(null);
+      })
+      .catch((e: Error) => !cancelled && setError(e))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   const reload = useCallback(async () => {
     setLoading(true);
     try {
-      setData(await run());
+      setData(await load());
       setError(null);
     } catch (e) {
       setError(e as Error);
     } finally {
       setLoading(false);
     }
-  }, [run]);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   return { data, error, loading, reload };
 }
